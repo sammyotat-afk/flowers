@@ -31,6 +31,7 @@ const FLOWER_IMAGE_MAP = {
 const LEONARDO_BASE = "https://cloud.leonardo.ai/api/rest";
 const DEFAULT_WRAP_COLOR = "white";
 const ENCRYPTED_MAGIC = "ENCV1";
+const PASSWORD_HEADER = "x-app-password";
 
 function toJson(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -45,6 +46,16 @@ function toJson(data, status = 200) {
 function getRuntimeEnv(explicitEnv = {}) {
   const processEnv = typeof process !== "undefined" && process.env ? process.env : {};
   return { ...processEnv, ...explicitEnv };
+}
+
+function isAuthorized(request, runtimeEnv) {
+  const configuredPassword = runtimeEnv.APP_PASSWORD;
+  if (!configuredPassword) {
+    return true;
+  }
+
+  const suppliedPassword = request.headers.get(PASSWORD_HEADER);
+  return suppliedPassword === configuredPassword;
 }
 
 async function readJsonBody(request) {
@@ -279,6 +290,10 @@ async function getGenerationStatus(apiKey, generationId) {
 
 export async function handleFlowers(_request, env = {}) {
   const runtimeEnv = getRuntimeEnv(env);
+  if (!isAuthorized(_request, runtimeEnv)) {
+    return toJson({ error: "Unauthorized" }, 401);
+  }
+
   const images = {};
 
   for (const flower of FLOWER_CHOICES) {
@@ -288,11 +303,14 @@ export async function handleFlowers(_request, env = {}) {
   }
 
   const ttlSeconds = Number(runtimeEnv.FLOWER_IMAGE_CACHE_SECONDS || 3600);
+  const protectedMode = Boolean(runtimeEnv.APP_PASSWORD);
+  const cacheControl = protectedMode ? "no-store" : `public, max-age=${ttlSeconds}`;
   return new Response(JSON.stringify(images), {
     status: 200,
     headers: {
       "content-type": "application/json; charset=utf-8",
-      "cache-control": `public, max-age=${ttlSeconds}`,
+      "cache-control": cacheControl,
+      ...(protectedMode ? { vary: PASSWORD_HEADER } : {}),
     },
   });
 }
@@ -303,6 +321,10 @@ export async function handleGenerate(request, env = {}) {
   }
 
   const runtimeEnv = getRuntimeEnv(env);
+  if (!isAuthorized(request, runtimeEnv)) {
+    return toJson({ error: "Unauthorized" }, 401);
+  }
+
   const apiKey = runtimeEnv.LEONARDO_API_KEY;
   if (!apiKey) {
     return toJson({ error: "LEONARDO_API_KEY environment variable is not set" }, 500);

@@ -8,6 +8,11 @@ const galleryGrid = document.getElementById('galleryGrid');
 const galleryEmpty = document.getElementById('galleryEmpty');
 const errorMessage = document.getElementById('errorMessage');
 const loadingPhrase = document.getElementById('loadingPhrase');
+const authGate = document.getElementById('authGate');
+const authForm = document.getElementById('authForm');
+const authPasswordInput = document.getElementById('authPasswordInput');
+const authSubmitBtn = document.getElementById('authSubmitBtn');
+const authError = document.getElementById('authError');
 
 // State
 let selectedFlower = null;
@@ -15,14 +20,136 @@ let selectedWrap = null;
 let generatedImages = JSON.parse(localStorage.getItem('generatedImages') || '[]');
 let loadingIntervalId = null;
 let loadingTimeoutId = null;
+let appPassword = sessionStorage.getItem('appPassword') || '';
+let appInitialized = false;
 
 const loadingPhrases = [
     "2eno sara7a I really don't have time for this right now"
 ];
 
-// Initialize
-loadGallery();
-loadFlowerImages();
+function lockApp() {
+    if (authGate) {
+        authGate.style.display = 'flex';
+    }
+}
+
+function unlockApp() {
+    if (authGate) {
+        authGate.style.display = 'none';
+    }
+}
+
+function setAuthError(message) {
+    if (!authError) {
+        return;
+    }
+    authError.textContent = message;
+    authError.style.display = message ? 'block' : 'none';
+}
+
+function authHeaders(headers = {}) {
+    return {
+        ...headers,
+        'X-App-Password': appPassword
+    };
+}
+
+async function apiFetch(url, options = {}) {
+    const nextOptions = {
+        ...options,
+        headers: authHeaders(options.headers || {})
+    };
+    const response = await fetch(url, nextOptions);
+    if (response.status === 401) {
+        appPassword = '';
+        sessionStorage.removeItem('appPassword');
+        lockApp();
+    }
+    return response;
+}
+
+async function verifyPassword(password) {
+    const response = await fetch('/api/flowers', {
+        headers: {
+            'X-App-Password': password
+        }
+    });
+    return response.ok;
+}
+
+function initializeApp() {
+    if (appInitialized) {
+        return;
+    }
+    appInitialized = true;
+    loadGallery();
+    loadFlowerImages();
+
+    if (flowerCards.length > 0) {
+        flowerCards[0].click();
+    }
+
+    if (wrapCards.length > 0) {
+        wrapCards[0].click();
+    }
+}
+
+async function handleUnlock(password, showError = true) {
+    const trimmedPassword = (password || '').trim();
+    if (!trimmedPassword) {
+        if (showError) {
+            setAuthError('Password is required.');
+        }
+        return false;
+    }
+
+    if (authSubmitBtn) {
+        authSubmitBtn.disabled = true;
+    }
+    setAuthError('');
+
+    try {
+        const ok = await verifyPassword(trimmedPassword);
+        if (!ok) {
+            if (showError) {
+                setAuthError('Wrong password.');
+            }
+            return false;
+        }
+
+        appPassword = trimmedPassword;
+        sessionStorage.setItem('appPassword', appPassword);
+        unlockApp();
+        initializeApp();
+        return true;
+    } catch {
+        if (showError) {
+            setAuthError('Unable to verify password right now.');
+        }
+        return false;
+    } finally {
+        if (authSubmitBtn) {
+            authSubmitBtn.disabled = false;
+        }
+    }
+}
+
+if (authForm) {
+    authForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        await handleUnlock(authPasswordInput ? authPasswordInput.value : '');
+    });
+}
+
+if (appPassword) {
+    handleUnlock(appPassword, false).then((ok) => {
+        if (!ok) {
+            lockApp();
+        }
+    });
+} else {
+    lockApp();
+}
 
 // Flower card selection
 flowerCards.forEach(card => {
@@ -66,7 +193,7 @@ generateBtn.addEventListener('click', async () => {
     startLoadingPhrases();
     
     try {
-        const startResponse = await fetch('/api/generate', {
+        const startResponse = await apiFetch('/api/generate', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -119,7 +246,7 @@ async function pollForImage(generationId) {
     const maxAttempts = 45;
 
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
-        const response = await fetch(`/api/generate?generation_id=${encodeURIComponent(generationId)}`);
+        const response = await apiFetch(`/api/generate?generation_id=${encodeURIComponent(generationId)}`);
         const data = await response.json();
 
         if (!response.ok) {
@@ -265,7 +392,7 @@ function stopLoadingPhrases() {
 
 async function loadFlowerImages() {
     try {
-        const response = await fetch('/api/flowers');
+        const response = await apiFetch('/api/flowers');
         const data = await response.json();
         if (!response.ok) {
             throw new Error(data.error || 'Failed to load flower images');
@@ -294,11 +421,3 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     });
 });
 
-// Set default selected flower
-if (flowerCards.length > 0) {
-    flowerCards[0].click();
-}
-
-if (wrapCards.length > 0) {
-    wrapCards[0].click();
-}

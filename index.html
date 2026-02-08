@@ -11,6 +11,16 @@
     <link rel="stylesheet" href="cursor.css">
 </head>
 <body>
+    <div class="auth-gate" id="authGate">
+        <form class="auth-card" id="authForm">
+            <h2>Enter password</h2>
+            <label for="authPasswordInput" class="sr-only">Password</label>
+            <input id="authPasswordInput" type="password" autocomplete="current-password" placeholder="Password" required>
+            <button type="submit" id="authSubmitBtn">Unlock</button>
+            <div class="auth-error" id="authError" style="display: none;"></div>
+        </form>
+    </div>
+
     <nav class="navbar">
         <div class="nav-container">
             <div class="logo-section">
