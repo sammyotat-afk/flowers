@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stephs flower story</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="cursor.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo-section">
+                <span class="nav-title">Stephs flower story</span>
+            </div>
+            <div class="nav-links">
+                <a href="#generate">Choose ur Flowers</a>
+                <a href="#gallery">ur pics</a>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="home" class="hero-section">
+            <div class="hero-content">
+                <h1 class="hero-title">STEPHS FLOWER STORY</h1>
+                
+            </div>
+        </section>
+
+        <!-- Flower Catalogue -->
+        <section id="generate" class="catalogue-section">
+            <div class="section-container">
+                <h2 class="section-title">CHOOSE YOUR FLOWERS</h2>
+                <div class="flower-grid" id="flowerGrid" data-step-text="step 1: choose ur flowers">
+                    <div class="flower-card" data-flower="red roses">
+                        <img src="https://bayfreshflowers.ca/wp-content/uploads/2021/03/efa92b38-01d4-405d-a049-735b4638fdc0.jpg" alt="Red Roses" class="flower-image">
+                        <span>Red Roses</span>
+                    </div>
+                    <div class="flower-card" data-flower="white tulips">
+                        <img src="https://flobadesign.ca/wp-content/uploads/2025/05/tulips-bouquet-vancouver.webp" alt="White Tulips" class="flower-image">
+                        <span>White Tulips</span>
+                    </div>
+                    <div class="flower-card" data-flower="pink carnations">
+                        <img src="https://asset.bloomnation.com/c_fill,d_vendor:global:catalog:product:image.png,f_auto,fl_preserve_transparency,h_2000,q_auto,w_2000/v1714516515/vendor/9260/catalog/product/2/0/20240330070827_file_6607ba6b5c719_6607bb06dc618.webp" alt="Pink Carnations" class="flower-image">
+                        <span>Pink Carnations</span>
+                    </div>
+                    <div class="flower-card" data-flower="yellow daisies">
+                        <img src="https://fiftyflowers.com/cdn/shop/files/yellow-daisy-flowers-wholesale-flowers-vase_ac200_9zfc3.webp?v=1767734453&width=800" alt="Yellow Daisies" class="flower-image">
+                        <span>Yellow Daisies</span>
+                    </div>
+                    <div class="flower-card" data-flower="purple orchids">
+                        <img src="https://gulmahal.in/wp-content/uploads/2024/09/Purple-Orchid-Bouquet-in-Hyderabad-Bangalore-Mumbai-Delhi-and-more.webp" alt="Purple Orchids" class="flower-image">
+                        <span>Purple Orchids</span>
+                    </div>
+                    <div class="flower-card" data-flower="white lilies">
+                        <img src="https://cdn.pixabay.com/photo/2015/02/11/20/06/lilies-632997_1280.jpg" alt="White Lilies" class="flower-image">
+                        <span>White Lilies</span>
+                    </div>
+                    <div class="flower-card" data-flower="pink peonies">
+                        <img src="https://cdn.pixabay.com/photo/2020/06/28/13/39/peonies-5349341_1280.jpg" alt="Pink Peonies" class="flower-image">
+                        <span>Pink Peonies</span>
+                    </div>
+                    <div class="flower-card" data-flower="sunflowers">
+                        <img src="https://thebloombox.sg/cdn/shop/files/TBB_28of120__01.jpg?v=1711793668&width=1500" alt="Sunflowers" class="flower-image">
+                        <span>Sunflowers</span>
+                    </div>
+                    <div class="flower-card" data-flower="lavender">
+                        <img src="https://cdn.pixabay.com/photo/2022/06/16/10/56/lavender-7265667_1280.jpg" alt="Lavender" class="flower-image">
+                        <span>Lavender</span>
+                    </div>
+                    <div class="flower-card" data-flower="red tulips">
+                        <img src="https://cdn.pixabay.com/photo/2021/05/17/15/47/red-tulips-6261126_1280.jpg" alt="Red Tulips" class="flower-image">
+                        <span>Red Tulips</span>
+                    </div>
+                    <div class="flower-card" data-flower="blue hydrangeas">
+                        <img src="https://cdn.pixabay.com/photo/2015/07/12/19/36/hydrangea-842370_1280.jpg" alt="Blue Hydrangeas" class="flower-image">
+                        <span>Blue Hydrangeas</span>
+                    </div>
+                    <div class="flower-card" data-flower="orange marigolds">
+                        <img src="https://cdn.pixabay.com/photo/2024/07/12/15/35/orange-8890654_1280.jpg" alt="Orange Marigolds" class="flower-image">
+                        <span>Orange Marigolds</span>
+                    </div>
+                </div>
+
+                <div class="selected-flower" id="selectedFlower" style="display: none;">
+                    <span>Selected: <strong id="selectedFlowerName">red roses</strong></span>
+                </div>
+
+                <div class="wrap-options" data-step-text="step 2: customize ur boquet">
+                    <p class="wrap-label">Pick a wrap color</p>
+                    <div class="wrap-grid" id="wrapGrid">
+                        <button class="wrap-card" type="button" data-wrap="cream">Cream</button>
+                        <button class="wrap-card" type="button" data-wrap="blush pink">Blush Pink</button>
+                        <button class="wrap-card" type="button" data-wrap="lavender">Lavender</button>
+                        <button class="wrap-card" type="button" data-wrap="sage green">Sage Green</button>
+                        <button class="wrap-card" type="button" data-wrap="classic black">Classic Black</button>
+                        <button class="wrap-card" type="button" data-wrap="white">White</button>
+                    </div>
+                </div>
+
+                <button class="generate-btn" id="generateBtn" disabled data-step-text="step 3: make that thang">
+                    <span class="btn-text">GENERATE</span>
+                    <span class="btn-loader" style="display: none;"></span>
+                </button>
+                <div class="loading-phrase" id="loadingPhrase" style="display: none;"></div>
+            </div>
+        </section>
+
+        <!-- Gallery Section -->
+        <section id="gallery" class="gallery-section">
+            <div class="section-container">
+                <h2 class="section-title">Ur Pics</h2>
+                <div class="gallery-grid" id="galleryGrid">
+                    <div class="gallery-empty" id="galleryEmpty">
+                        <!-- <p>No images generated yet. Create your first bouquet!</p> -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="error-message" id="errorMessage" style="display: none;"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>

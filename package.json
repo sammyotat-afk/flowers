@@ -1,0 +1,13 @@
+{
+  "name": "vday-serverless",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:local": "node local-dev.mjs",
+    "encrypt:image": "node tools/encrypt-image.mjs",
+    "decrypt:image": "node tools/decrypt-image.mjs"
+  },
+  "devDependencies": {
+    "vercel": "^50.13.2"
+  }
+}
